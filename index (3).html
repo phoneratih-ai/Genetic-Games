@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GENETIC GAMES</title>
+<style>
+:root{--navy:#29245c;--purple:#7664c8;--blue:#b9ddf5;--lav:#eae6fa;--ink:#29254b}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#29245c,#7664c8);color:var(--ink);min-height:100vh;padding:24px}
+main{max-width:900px;margin:auto}.panel{background:#fff;border-radius:24px;padding:28px;box-shadow:0 16px 45px #17123c55}
+header{text-align:center;color:white;margin:8px 0 22px}header h1{margin:0;font-size:clamp(28px,5vw,44px);letter-spacing:1px}header p{margin:8px 0;color:#eeeaff}
+.small{color:#6d6889;font-size:14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+.game{border:2px solid #e7e2fa;border-radius:18px;padding:18px;background:#fbfaff;cursor:pointer;text-align:left;transition:.2s;color:var(--ink)}
+.game:hover{transform:translateY(-3px);border-color:var(--purple);box-shadow:0 8px 20px #7664c822}
+.emoji{font-size:32px}.game h3{margin:8px 0 5px;color:var(--navy)}.game p{margin:0;font-size:14px;line-height:1.4;color:#69647f}
+button{font:inherit}.primary,.option,.back{border:0;border-radius:12px;padding:13px 16px;cursor:pointer;font-weight:700}
+.primary{background:var(--purple);color:white}.back{background:#eeeafa;color:var(--navy)}
+.option{display:block;width:100%;text-align:left;background:#f4f1ff;color:var(--navy);margin:10px 0;border:2px solid transparent}
+.option:hover{border-color:var(--purple)}.option:disabled{cursor:default;opacity:.85}
+.topline{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.pill{background:var(--lav);color:var(--navy);padding:8px 12px;border-radius:20px;font-weight:700;font-size:13px}
+.progress{height:9px;background:#eeeafa;border-radius:20px;overflow:hidden;margin:14px 0 22px}.bar{height:100%;background:var(--purple);width:0;transition:.3s}
+.question{font-size:22px;line-height:1.35;color:var(--navy);margin:14px 0 20px}
+.feedback{padding:14px;border-radius:12px;margin:14px 0;line-height:1.45}.good{background:#e5f6eb;color:#17643a}.bad{background:#fff0e8;color:#8b421d}
+.hidden{display:none}.center{text-align:center}.score{font-size:44px;color:var(--purple);font-weight:800}
+@media(max-width:600px){body{padding:12px}.panel{padding:20px}.grid{grid-template-columns:1fr}.question{font-size:19px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>🧬 GENETIC GAMES</h1><p>Belajar genetika sambil bermain!</p></header>
+<section class="panel" id="home">
+  <div class="center"><h2>Pilih Permainanmu</h2><p class="small">Selesaikan tantangan dan kumpulkan poin. Setiap jawaban benar bernilai 10 poin.</p></div>
+  <div class="grid">
+    <button class="game" onclick="startGame(0)"><div class="emoji">🧩</div><h3>1. DNA MATCHING</h3><p>Cocokkan pasangan basa nitrogen DNA.</p></button>
+    <button class="game" onclick="startGame(1)"><div class="emoji">🔎</div><h3>2. GENETIC DETECTIVE</h3><p>Tebak penyakit berdasarkan petunjuknya.</p></button>
+    <button class="game" onclick="startGame(2)"><div class="emoji">🧬</div><h3>3. GENETIC CROSS</h3><p>Uji pemahaman persilangan genetik.</p></button>
+    <button class="game" onclick="startGame(3)"><div class="emoji">👨‍👩‍👧‍👦</div><h3>4. WHO INHERITS IT?</h3><p>Kenali pola pewarisan sifat.</p></button>
+  </div>
+  <p class="small center" style="margin-top:22px">GENETIC JOURNEY • Biologi Kelas XII SMA</p>
+</section>
+<section class="panel hidden" id="play">
+  <div class="topline"><button class="back" onclick="showHome()">← Menu Game</button><span class="pill" id="gameName"></span><span class="pill" id="scoreLabel">Skor: 0</span></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="small" id="counter"></div>
+  <div class="question" id="question"></div>
+  <div id="answers"></div>
+  <div id="feedback" class="hidden"></div>
+  <div class="topline" style="margin-top:18px"><span class="small" id="explain"></span><button class="primary hidden" id="next" onclick="nextQuestion()">Lanjut →</button></div>
+</section>
+<section class="panel hidden center" id="result">
+  <div style="font-size:48px">🏆</div><h2>Permainan Selesai!</h2><div class="score" id="finalScore">0</div><p id="resultText"></p>
+  <button class="primary" onclick="showHome()">Main Lagi</button>
+</section>
+</main>
+<script>
+const games=[
+{name:"DNA MATCHING",qs:[
+["Pasangan basa nitrogen Adenin (A) pada DNA adalah …",["Timin (T)","Guanin (G)","Sitosin (C)"],0,"A selalu berpasangan dengan T pada DNA."],
+["Pasangan basa nitrogen Guanin (G) pada DNA adalah …",["Adenin (A)","Sitosin (C)","Timin (T)"],1,"G berpasangan dengan C melalui tiga ikatan hidrogen."],
+["Jika salah satu untai DNA memiliki urutan A–T–G–C, pasangan komplemennya adalah …",["T–A–C–G","A–T–G–C","G–C–A–T"],0,"A berpasangan dengan T, sedangkan G berpasangan dengan C."]
+]},
+{name:"GENETIC DETECTIVE",qs:[
+["Penyakit yang berkaitan dengan gangguan faktor pembekuan darah adalah …",["Hemofilia","Sindrom Down","Talasemia"],0,"Hemofilia umumnya berkaitan dengan perubahan gen F8 atau F9."],
+["Kondisi yang disebabkan oleh kelebihan materi genetik kromosom 21 adalah …",["Anemia sel sabit","Sindrom Down","Hemofilia"],1,"Sindrom Down paling sering terjadi karena trisomi 21."],
+["Penyakit yang berkaitan dengan gangguan produksi rantai globin hemoglobin adalah …",["Talasemia","Hemofilia","Sindrom Down"],0,"Talasemia memengaruhi produksi rantai globin pada hemoglobin."]
+]},
+{name:"GENETIC CROSS",qs:[
+["Pada persilangan Aa × Aa, berapa peluang keturunan bergenotipe aa?",["25%","50%","75%"],0,"Hasil genotipe: 25% AA, 50% Aa, dan 25% aa."],
+["Pada persilangan Aa × Aa, berapa peluang keturunan bergenotipe Aa?",["25%","50%","100%"],1,"Dua dari empat kemungkinan adalah Aa, yaitu 50%."],
+["Jika alel a bersifat resesif, genotipe yang menunjukkan sifat resesif adalah …",["AA","Aa","aa"],2,"Sifat resesif muncul pada individu aa."]
+]},
+{name:"WHO INHERITS IT?",qs:[
+["Satu salinan alel dominan pada autosom sudah dapat menyebabkan kondisi. Pola ini disebut …",["Autosomal dominan","Autosomal resesif","X-linked resesif"],0,"Pada pola autosomal dominan, satu alel penyebab sudah cukup."],
+["Seseorang umumnya perlu memiliki dua salinan alel resesif untuk mengalami kondisi. Polanya adalah …",["X-linked dominan","Autosomal resesif","Autosomal dominan"],1,"Pada pola autosomal resesif, genotipe aa dapat menyebabkan kondisi."],
+["Hemofilia A dan B umumnya diwariskan melalui pola …",["Autosomal dominan","Autosomal resesif","X-linked resesif"],2,"Hemofilia A dan B umumnya mengikuti pola X-linked resesif."]
+]}
+];
+let current=0,index=0,score=0,answered=false;
+function startGame(n){current=n;index=0;score=0;document.getElementById('home').classList.add('hidden');document.getElementById('result').classList.add('hidden');document.getElementById('play').classList.remove('hidden');document.getElementById('gameName').textContent=games[n].name;render()}
+function render(){let q=games[current].qs[index];answered=false;document.getElementById('counter').textContent=`Pertanyaan ${index+1} dari ${games[current].qs.length}`;document.getElementById('bar').style.width=((index)/games[current].qs.length*100)+'%';document.getElementById('question').textContent=q[0];document.getElementById('scoreLabel').textContent='Skor: '+score;document.getElementById('feedback').className='hidden';document.getElementById('explain').textContent='';document.getElementById('next').classList.add('hidden');let a=document.getElementById('answers');a.innerHTML='';q[1].forEach((v,i)=>{let b=document.createElement('button');b.className='option';b.textContent=String.fromCharCode(65+i)+'. '+v;b.onclick=()=>choose(i);a.appendChild(b)})}
+function choose(i){if(answered)return;answered=true;let q=games[current].qs[index],correct=i===q[2];if(correct)score+=10;document.getElementById('scoreLabel').textContent='Skor: '+score;[...document.querySelectorAll('.option')].forEach((b,j)=>{b.disabled=true;if(j===q[2])b.style.borderColor='#35a66a';if(j===i&&!correct)b.style.borderColor='#dc7652'});let f=document.getElementById('feedback');f.className='feedback '+(correct?'good':'bad');f.textContent=(correct?'✓ BENAR! ':'✕ BELUM TEPAT. ')+q[3];document.getElementById('next').classList.remove('hidden');document.getElementById('next').textContent=index===games[current].qs.length-1?'Lihat Hasil':'Lanjut →'}
+function nextQuestion(){index++;if(index<games[current].qs.length){render()}else{document.getElementById('play').classList.add('hidden');document.getElementById('result').classList.remove('hidden');document.getElementById('bar').style.width='100%';document.getElementById('finalScore').textContent=score+' / 30';document.getElementById('resultText').textContent=score===30?'Sempurna! Kamu adalah Genetics Master!':score>=20?'Bagus! Terus tingkatkan pemahamanmu.':'Tetap semangat! Pelajari kembali materinya dan coba lagi.'}}
+function showHome(){document.getElementById('play').classList.add('hidden');document.getElementById('result').classList.add('hidden');document.getElementById('home').classList.remove('hidden')}
+</script>
+</body>
+</html>
